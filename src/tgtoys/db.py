@@ -17,6 +17,7 @@ CREATE INDEX IF NOT EXISTS ix_msg_sender ON messages(sender_id);
 CREATE INDEX IF NOT EXISTS ix_msg_chat ON messages(chat_id);
 CREATE INDEX IF NOT EXISTS ix_msg_date ON messages(date);
 CREATE INDEX IF NOT EXISTS ix_msg_job ON messages(job_id);
+CREATE INDEX IF NOT EXISTS ix_msg_chat_msg ON messages(chat_id, msg_id);
 
 CREATE TABLE IF NOT EXISTS entities (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -1330,12 +1330,14 @@ class TG:
     # ---- dashboard ---------------------------------------------------------------------------------
     def dashboard(self):
         db = self.db
+        # one message can be stored by several jobs (two history runs of the same channel); count it once
+        uniq = "id IN (SELECT MAX(id) FROM messages GROUP BY chat_id, msg_id)"
         since = ago_iso(hours=24)
         now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
         hours = [(now - timedelta(hours=23 - i)).strftime("%Y-%m-%dT%H") for i in range(24)]
         rows = {r["hr"]: r for r in db.q(
             "SELECT substr(date, 1, 13) AS hr, COUNT(*) AS n, SUM(risk='high') AS high FROM messages"
-            " WHERE date >= ? GROUP BY hr", (hours[0] + ":00:00Z",))}
+            f" WHERE date >= ? AND {uniq} GROUP BY hr", (hours[0] + ":00:00Z",))}
         series = [{"t": h + ":00:00Z", "n": rows.get(h, {}).get("n", 0), "high": rows.get(h, {}).get("high", 0) or 0}
                   for h in hours]
         watch = []
@@ -1343,13 +1345,13 @@ class TG:
             row = db.one("SELECT MAX(date) AS last FROM messages WHERE sender_id=? OR chat_id=?", (t["id"], t["id"]))
             watch.append(dict(t, last=row["last"]))
         hits = []
-        for m in db.messages("risk='high'", limit=6):
+        for m in db.messages(f"risk='high' AND {uniq}", limit=6):
             _, kw = classify(m["text"], self.settings["risk"])
             hits.append(dict(m, keyword=kw or ""))
         return {
-            "total": db.count(),
-            "last24": db.count("date >= ?", (since,)),
-            "high24": db.count("risk='high' AND date >= ?", (since,)),
+            "total": db.count(uniq),
+            "last24": db.count(f"date >= ? AND {uniq}", (since,)),
+            "high24": db.count(f"risk='high' AND date >= ? AND {uniq}", (since,)),
             "targets": len(self.live_targets),
             "live": self.live_running,
             "rules": sum(1 for r in self.rules if r["enabled"]),
