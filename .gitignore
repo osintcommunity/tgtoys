@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+*.session
+*.session-journal
+*.db
+.tgtoys-requirements
+.DS_Store

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tgtoys"
+dynamic = ["version"]
+description = "TG Toys: Telegram OSINT in a local web panel. Live monitoring, alerts, user profiles, group history and keyword sweeps."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "OSINT Community" }]
+keywords = ["telegram", "osint", "socmint", "monitoring", "threat-intelligence", "telethon", "osintforgood"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Environment :: Web Environment",
+    "Topic :: Security",
+]
+dependencies = [
+    "telethon>=1.34,<2",
+    "aiohttp>=3.9",
+    "qrcode>=7.4",
+]
+
+[project.urls]
+Homepage = "https://github.com/osintcommunity/tgtoys"
+Issues = "https://github.com/osintcommunity/tgtoys/issues"
+Community = "https://osint.community/"
+
+[project.scripts]
+tgtoys = "tgtoys.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "tgtoys.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tgtoys = ["static/*", "static/fonts/*", "assets/*"]
